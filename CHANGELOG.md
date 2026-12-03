@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.1.0 (2026-12-03)
+
+
+### Documentation
+
+* add template setup scripts, README and security policy ([3965800](https://github.com/SherRao/Template/commit/39658001f0ad420a5f78119528becf7dfbe1302a))
+
+
+### Miscellaneous Chores
+
+* add agent rules, OpenSpec and design skills ([e82883f](https://github.com/SherRao/Template/commit/e82883f915373a6d9340b6872d2de697f6e75a1c))
+* scaffold Next.js, Drizzle and Neon app with tests and tooling ([505dbfe](https://github.com/SherRao/Template/commit/505dbfed1fb25e4e6878b7d82396c72f921b36f4))
+
+
+### Continuous Integration
+
+* add CI, release, CodeQL, Dependabot and GitHub templates ([c4791e8](https://github.com/SherRao/Template/commit/c4791e841c8e7ed4122c1c1120216b2f4e73c6b9))
