@@ -1,0 +1,13 @@
+schema: spec-driven
+
+context: |
+  TODO: describe the project (what it is, who it's for, what it must never do).
+  Stack: Next.js 16 App Router, React 19, TypeScript, pnpm, zod, Drizzle ORM + Neon Postgres (in-memory PGlite when
+  DATABASE_URL is unset), Oxlint/Oxfmt, Vitest, Playwright + axe, Conventional Commits, release-please to the live
+  branch, Vercel.
+  Design skills installed in .claude/skills:
+  - design-taste-frontend: design direction and building UI
+  - prototype: build several versions of a UI piece to compare
+  - emil-design-eng: UI polish and motion decisions
+  - review-animations: review animation code
+  - web-design-guidelines: review UI for accessibility and UX before finishing a UI task
