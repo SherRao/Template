@@ -1,0 +1,55 @@
+{
+    "name": "template",
+    "version": "0.0.0",
+    "private": true,
+    "scripts": {
+        "dev": "next dev",
+        "build": "next build",
+        "start": "next start",
+        "lint": "oxlint --deny-warnings",
+        "format": "oxfmt src tests scripts \"*.{ts,mts,mjs}\"",
+        "format:check": "oxfmt --check src tests scripts \"*.{ts,mts,mjs}\"",
+        "test": "vitest run",
+        "test:e2e": "playwright test",
+        "db:generate": "drizzle-kit generate",
+        "db:migrate": "tsx scripts/migrate.mts",
+        "prepare": "husky"
+    },
+    "lint-staged": {
+        "*.{ts,tsx,js,mjs,cjs}": [
+            "oxfmt --no-error-on-unmatched-pattern",
+            "oxlint --fix"
+        ],
+        "*.{json,md,css,yml,yaml}": [
+            "oxfmt --no-error-on-unmatched-pattern"
+        ]
+    },
+    "dependencies": {
+        "@electric-sql/pglite": "^0.6.1",
+        "@neondatabase/serverless": "^1.2.2",
+        "@vercel/analytics": "^2.0.1",
+        "@vercel/speed-insights": "^2.1.1",
+        "drizzle-orm": "^0.45.4",
+        "next": "^16.4.6",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@axe-core/playwright": "^4.14.0",
+        "@commitlint/cli": "21.3.0",
+        "@commitlint/config-conventional": "^21.3.0",
+        "@playwright/test": "^1.65.0",
+        "@types/node": "^26.6.6",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "drizzle-kit": "^0.31.11",
+        "husky": "^9.1.7",
+        "lint-staged": "^17.6.3",
+        "oxfmt": "^0.79.0",
+        "oxlint": "^1.93.0",
+        "tsx": "^4.23.15",
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2"
+    }
+}

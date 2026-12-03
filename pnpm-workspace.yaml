@@ -1,0 +1,9 @@
+# Packages allowed to run install scripts.
+allowBuilds:
+  sharp: true
+  # esbuild (drizzle-kit, tsx) ships its binary as an optional dependency; its install script only re-checks it.
+  esbuild: false
+
+overrides:
+  # drizzle-kit's @esbuild-kit/core-utils pins esbuild 0.18, which has GHSA-67mh-4wv8-2f99. Dev tooling only.
+  "@esbuild-kit/core-utils>esbuild": "^0.25.12"
