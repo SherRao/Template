@@ -15,6 +15,7 @@ Rules for any AI agent (Claude Code, Codex, OpenCode, Cursor, …) working in th
 Read these too:
 
 - `docs/architecture.md`: how the code is laid out, how a request flows through it, and step-by-step guides for common changes.
+- `docs/comments.md`: exactly how to comment code (functions, types, properties, unions, ambiguous code), with hard length limits. Read it before writing any comment.
 - `docs/admin-panel.md`: how to connect this project to the owner's admin panel (SherRao/admin). Only needed if the owner edits the project's content by hand.
 - `openspec/config.yaml` (`context`) and `openspec/specs/`: what this project is and what it must do. Read them before designing a feature.
 - `README.md`: setup, scripts and releases, written for people.
@@ -25,7 +26,7 @@ Read these too:
 
 | You added                                          | Document it in                                                                                                                                 | Match                                                    |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Any exported function, component, type or constant | A JSDoc comment above it: what it is or does, and anything a reader wouldn't guess                                                             | `src/db/client.ts`, `src/db/items.ts`, `src/lib/site.ts` |
+| Any exported function, component, type or constant | A JSDoc comment above it, following `docs/comments.md` (short: 1–3 lines)                                                                      | `src/db/client.ts`, `src/db/items.ts`, `src/lib/site.ts` |
 | A page, layout or error/not-found file             | A JSDoc comment on the component, and its row in `docs/architecture.md` (`src/app/`)                                                           | `src/app/error.tsx`                                      |
 | A route handler (`route.ts`)                       | A JSDoc comment on each method (what it answers, status codes, caching), plus a row in `docs/architecture.md`                                  | `src/app/api/health/route.ts`                            |
 | A table                                            | A JSDoc comment on the table, a row in `docs/architecture.md` (`src/db/`), and the README's Database section if people need to know            | `src/db/schema.ts`                                       |
@@ -95,7 +96,10 @@ openspec/         Specs (specs/) and proposed changes (changes/)
 - Use arrow functions assigned to `export const`, components included.
 - Use default exports only where Next.js or a tool requires them: `page`, `layout`, `error`, `not-found`, metadata files and config files. Everything else uses named exports.
 - Import across folders with `@/…` and within a folder with `./…`.
-- Give every export a JSDoc comment, always, with no exceptions. It says what it is or does, plus anything a reader wouldn't guess. Inline comments explain _why_, never _what_. Write them in plain, full sentences.
+- Comment by the rules in `docs/comments.md`:
+    - Every export gets a JSDoc comment, with no exceptions. So does every non-obvious property, union member and piece of ambiguous code.
+    - **Keep comments short.** 1 line for simple exports, 1–3 lines otherwise, and never longer than the code they describe.
+    - Say _what it is_ or _why_, never _how_. Write in plain sentences, with no filler and no `@param` that only repeats the type.
 - Name things after what they are in the product, not after the pattern: `listItems`, not `ItemService.getAll`.
 - Keep it small. Don't add abstractions, options or layers for needs that don't exist yet.
 
