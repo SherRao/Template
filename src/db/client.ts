@@ -5,7 +5,7 @@ import path from "node:path";
 import { env } from "@/env";
 import * as schema from "./schema";
 
-// Any Postgres driver works: Neon in production, PGlite locally and in tests.
+/** The database client: Neon in production, PGlite locally and in tests. Any Postgres driver fits. */
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 /** The migrations `pnpm db:generate` writes, applied to the in-memory database on start. */

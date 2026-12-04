@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 /**
- * The site's Content-Security-Policy. Inline scripts and styles have to be allowed: nonces would need every page
- * rendered per request, and pages are prerendered. Development needs eval for React's debugging.
+ * The site's Content-Security-Policy. Inline scripts and styles are allowed because nonces would stop pages from
+ * being prerendered. Development also allows eval, for React's debugging tools.
  */
 const contentSecurityPolicy = [
     "default-src 'self'",

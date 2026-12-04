@@ -2,6 +2,7 @@ import { desc } from "drizzle-orm";
 import type { Db } from "./client";
 import { items } from "./schema";
 
+/** One row of `items`, as stored. */
 export type Item = typeof items.$inferSelect;
 
 /** Every item, newest first. */
