@@ -90,6 +90,8 @@ Run `pnpm build` before `pnpm test:e2e`, and `pnpm exec playwright install chrom
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org) (checked by commitlint). Code is linted with Oxlint and formatted with Oxfmt. Changes start as OpenSpec proposals (`/opsx:explore`, `/opsx:propose`).
 
+How the code is laid out and the rules for changing it (for people and AI agents alike) are in [`AGENTS.md`](AGENTS.md) and [`docs/architecture.md`](docs/architecture.md). To manage the project's content from the owner's admin panel, see [`docs/admin-panel.md`](docs/admin-panel.md).
+
 ## 🚢 Releasing
 
 `live` is production (Vercel deploys it). Don't push to it directly.
