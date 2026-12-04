@@ -19,6 +19,25 @@ Read these too:
 - `openspec/config.yaml` (`context`) and `openspec/specs/`: what this project is and what it must do. Read them before designing a feature.
 - `README.md`: setup, scripts and releases, written for people.
 
+## Always document what you add
+
+**This rule has no exceptions.** Every new file, component, function, route, table, env var, script or feature is documented in the same PR, the same way the existing ones are. Work that isn't documented isn't done, however small it is. Before writing anything, open the nearest existing equivalent and match how it's documented.
+
+| You added                                          | Document it in                                                                                                                                 | Match                                                    |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Any exported function, component, type or constant | A JSDoc comment above it: what it is or does, and anything a reader wouldn't guess                                                             | `src/db/client.ts`, `src/db/items.ts`, `src/lib/site.ts` |
+| A page, layout or error/not-found file             | A JSDoc comment on the component, and its row in `docs/architecture.md` (`src/app/`)                                                           | `src/app/error.tsx`                                      |
+| A route handler (`route.ts`)                       | A JSDoc comment on each method (what it answers, status codes, caching), plus a row in `docs/architecture.md`                                  | `src/app/api/health/route.ts`                            |
+| A table                                            | A JSDoc comment on the table, a row in `docs/architecture.md` (`src/db/`), and the README's Database section if people need to know            | `src/db/schema.ts`                                       |
+| A new file or folder                               | Its row or section in `docs/architecture.md`, and the Map above if it's a new top-level folder                                                 | The existing tables in `docs/architecture.md`            |
+| An env var                                         | `src/env.ts` (with a comment), `.env.example` (with a comment), the env table in `docs/architecture.md`, and the README if someone must set it | `DATABASE_URL`                                           |
+| A `package.json` script                            | The README's Scripts table, and Commands above if agents should run it                                                                         | The existing rows                                        |
+| A feature or behaviour change                      | Its OpenSpec change (synced into `openspec/specs/` on archive), plus the README if people use it                                               | `openspec/`, the README's sections                       |
+| A new convention or common task                    | The rules in this file, and a step-by-step guide under "How to make common changes" in `docs/architecture.md`                                  | The existing guides                                      |
+| A non-obvious decision inside code                 | An inline comment explaining _why_                                                                                                             | The comments in `next.config.ts`                         |
+
+When you remove or rename something, remove or update its docs in the same PR. A doc that describes code that no longer exists is a bug. Before calling a change done, reread the diff and check each new or changed item against this table.
+
 ## Commands
 
 | Command            | When                                                                           |
@@ -61,7 +80,7 @@ openspec/         Specs (specs/) and proposed changes (changes/)
 - **Fill in the PR template**, including the Accessibility, Security and Privacy sections. Write it plainly: say what changed and why.
 - **Release files belong to release-please.** Don't edit `CHANGELOG.md`, the `version` in `package.json` or `.release-please-manifest.json`.
 - **Use pnpm only**, with the Node version in `.nvmrc`. Never commit another lockfile.
-- **Keep the docs current.** If you add a folder, a convention, an env var or a script, update this file, `docs/architecture.md` and the README in the same PR.
+- **Document everything in the same PR.** See "Always document what you add" above. A PR that adds anything undocumented isn't ready to merge.
 
 ## Code rules
 
@@ -76,7 +95,7 @@ openspec/         Specs (specs/) and proposed changes (changes/)
 - Use arrow functions assigned to `export const`, components included.
 - Use default exports only where Next.js or a tool requires them: `page`, `layout`, `error`, `not-found`, metadata files and config files. Everything else uses named exports.
 - Import across folders with `@/…` and within a folder with `./…`.
-- Give every export a JSDoc comment that says what it is or does, plus anything a reader wouldn't guess. Inline comments explain _why_, never _what_. Write them in plain, full sentences.
+- Give every export a JSDoc comment, always, with no exceptions. It says what it is or does, plus anything a reader wouldn't guess. Inline comments explain _why_, never _what_. Write them in plain, full sentences.
 - Name things after what they are in the product, not after the pattern: `listItems`, not `ItemService.getAll`.
 - Keep it small. Don't add abstractions, options or layers for needs that don't exist yet.
 
