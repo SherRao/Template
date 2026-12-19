@@ -36,21 +36,20 @@ The project accepts any secret in its comma-separated `ADMIN_API_SECRETS`, which
 
 ## Where the code lives
 
-The contract is **`src/lib/admin-contract.ts`**: types, signing and verification, using nothing but `node:crypto`. Every project and the admin keep a **byte-for-byte copy** of it, under a header comment naming the commit it was copied from.
+The contract is **`src/lib/admin-contract.ts`**: types, signing and verification, using nothing but `node:crypto`. SherRao/admin owns it, and every project keeps a **byte-for-byte copy** of it, header included.
 
-- **The original** is in [SherRao/Website](https://github.com/SherRao/Website), `src/lib/admin-contract.ts` on `main`. At the time of writing that's commit `ad9003c`, with `multiselect`, `point` and save warnings.
-- **Copies** are in SherRao/admin and SherRao/recipes.
-- **A known-answer test**, `tests/unit/admin-contract.test.ts`, is the same in every repo and signs fixed inputs with a fixed secret. If any copy drifts, that repo's test fails.
+- **The original** is in [SherRao/admin](https://github.com/SherRao/admin), `src/lib/admin-contract.ts` on `main`. Its header says so.
+- **Copies** are in SherRao/Website and SherRao/recipes. This guide points to them only as examples.
+- **A known-answer test**, `tests/unit/admin-contract.test.ts`, is the same in every repo. It signs fixed inputs with a fixed secret and pins the file's SHA-256, so if any copy drifts, that repo's test fails.
 
 **Never edit your copy.** To change the contract:
 
-1. Change Website's copy first and merge it.
-2. Copy it to admin.
-3. Copy it to each project.
+1. Change it in SherRao/admin first and merge it.
+2. Copy the whole file into each repo and update the pinned hash in its `tests/unit/admin-contract.test.ts`.
 
 A breaking change gets a new `/v2/` path and a new `CONTRACT_VERSION`. The panel marks any project that reports a different version as unavailable.
 
-**Reference implementation:** use [SherRao/recipes](https://github.com/SherRao/recipes) `main`. It runs on this template's stack and has no leftover editor inside the site. Website also still contains its old built-in `/admin` editor and Auth.js sign-in, and a new project needs neither.
+**Reference implementation:** use [SherRao/recipes](https://github.com/SherRao/recipes) `main`. It runs on this template's stack and has no leftover editor inside the site. Website also still contains its old built-in `/admin` editor and Auth.js sign-in, and a new project needs neither. Take the contract itself from SherRao/admin `main`, not from recipes.
 
 ## Steps
 
@@ -60,7 +59,7 @@ The left column is the path in recipes. Copy each file, then make the change lis
 
 | File                                                                                     | Change                                                                                                         |
 | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `src/lib/admin-contract.ts`                                                              | **Copy from Website `main`, not from recipes.** Keep it byte for byte and update the header to name the commit |
+| `src/lib/admin-contract.ts`                                                              | **Copy from SherRao/admin `main`, not from recipes.** Keep it byte for byte, header and all, and never edit it |
 | `src/lib/admin-api.ts`                                                                   | Nothing (`signed`, `signedSection`, `json`, `refuse`, `answerChange`)                                          |
 | `src/lib/content-admin.ts`                                                               | Save and restore with stale checks. Drop the cross-section checks if the project has none                      |
 | `src/lib/upload-rules.ts`, `upload-authorization.ts`, `local-uploads.ts`, `blob-host.ts` | Only if the project accepts uploads                                                                            |
@@ -134,7 +133,7 @@ pnpm dev                                     # :3001
 
 ## Checklist
 
-- [ ] The contract is copied from Website `main`, and its header names the commit
+- [ ] The contract is copied from SherRao/admin `main`, byte for byte, header included
 - [ ] The known-answer test is copied unchanged and passes
 - [ ] There's a zod schema, an editor layout and fixtures for every section
 - [ ] `content_sections` and `content_revisions` are migrated (`pnpm db:generate`, then `pnpm db:migrate` in production)
