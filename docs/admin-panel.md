@@ -39,13 +39,13 @@ The project accepts any secret in its comma-separated `ADMIN_API_SECRETS`, which
 The contract is **`src/lib/admin-contract.ts`**: types, signing and verification, using nothing but `node:crypto`. SherRao/admin owns it, and every project keeps a **byte-for-byte copy** of it, header included.
 
 - **The original** is in [SherRao/admin](https://github.com/SherRao/admin), `src/lib/admin-contract.ts` on `main`. Its header says so.
-- **Copies** are in SherRao/Website and SherRao/recipes. This guide points to them only as examples.
-- **A known-answer test**, `tests/unit/admin-contract.test.ts`, is the same in every repo. It signs fixed inputs with a fixed secret and pins the file's SHA-256, so if any copy drifts, that repo's test fails.
+- **Copies** are in SherRao/Website, SherRao/recipes and SherRao/Tab. This guide points to them only as examples.
+- **A known-answer test** in every repo, `tests/unit/admin-contract.test.ts` (in Tab, `src/lib/__tests__/admin-contract.test.ts`), signs fixed inputs with a fixed secret and pins the file's SHA-256, so if a copy is edited, that repo's test fails.
 
 **Never edit your copy.** To change the contract:
 
 1. Change it in SherRao/admin first and merge it.
-2. Copy the whole file into each repo and update the pinned hash in its `tests/unit/admin-contract.test.ts`.
+2. Copy the whole file into each repo and update the pinned hash in its known-answer test.
 
 A breaking change gets a new `/v2/` path and a new `CONTRACT_VERSION`. The panel marks any project that reports a different version as unavailable.
 
