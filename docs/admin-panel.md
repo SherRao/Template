@@ -49,7 +49,7 @@ To change the contract:
 
 Before a layout uses a new field kind, check that the panel that supports it is live. A major version is a breaking change, so plan it together with the panel instead of just merging the bump.
 
-A breaking change gets a new `/v2/` path and a new `CONTRACT_VERSION`. The panel marks any project that reports a different version as unavailable.
+A breaking change to the wire format gets a new `/v2/` path and a new `CONTRACT_VERSION`. The panel marks any project that reports a different version as unavailable.
 
 **Reference implementation:** use [SherRao/recipes](https://github.com/SherRao/recipes) `main`. It runs on this template's stack and has no leftover editor inside the site. Website also still contains its old built-in `/admin` editor and Auth.js sign-in, and a new project needs neither.
 
