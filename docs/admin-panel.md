@@ -36,43 +36,65 @@ The project accepts any secret in its comma-separated `ADMIN_API_SECRETS`, which
 
 ## Where the code lives
 
-The contract is **`src/lib/admin-contract.ts`**: types, signing and verification, using nothing but `node:crypto`. SherRao/admin owns it, and every project keeps a **byte-for-byte copy** of it, header included.
+The contract is the npm package [`@sherrao/admin-contract`](https://www.npmjs.com/package/@sherrao/admin-contract): types, signing and verification, using nothing but `node:crypto`. SherRao/admin owns and publishes it, and each project depends on an **exact version**.
 
-- **The original** is in [SherRao/admin](https://github.com/SherRao/admin), `src/lib/admin-contract.ts` on `main`. Its header says so.
-- **Copies** are in SherRao/Website, SherRao/recipes and SherRao/Tab. This guide points to them only as examples.
-- **A known-answer test** in every repo, `tests/unit/admin-contract.test.ts` (in Tab, `src/lib/__tests__/admin-contract.test.ts`), signs fixed inputs with a fixed secret and pins the file's SHA-256, so if a copy is edited, that repo's test fails.
+- **The source** is in [SherRao/admin](https://github.com/SherRao/admin), in `packages/admin-contract`. Its README says how to use the package and what each kind of version bump means.
+- **In a project**, `src/lib/admin-contract.ts` is a one-line re-export of the package, and the rest of the code imports it from there.
+- **Two checks** are in each project's `tests/unit/admin-contract.test.ts` (in Tab, `src/lib/__tests__/admin-contract.test.ts`). One fails unless `package.json` names an exact version. The other signs fixed inputs with a fixed secret and compares the result with a known answer, so a package that signs differently from the panel fails.
 
-**Never edit your copy.** To change the contract:
+To change the contract:
 
-1. Change it in SherRao/admin first and merge it.
-2. Copy the whole file into each repo and update the pinned hash in its known-answer test.
+1. Change it in SherRao/admin, in `packages/admin-contract/src/index.ts`, and merge it. The next release there publishes the new version.
+2. Bump the version in each project, with Dependabot's PR or `pnpm add --save-exact @sherrao/admin-contract@<version>`. The owner merges each bump by hand. Don't set up auto-merge for it.
+
+Before a layout uses a new field kind, check that the panel that supports it is live. A major version is a breaking change, so plan it together with the panel instead of just merging the bump.
 
 A breaking change gets a new `/v2/` path and a new `CONTRACT_VERSION`. The panel marks any project that reports a different version as unavailable.
 
-**Reference implementation:** use [SherRao/recipes](https://github.com/SherRao/recipes) `main`. It runs on this template's stack and has no leftover editor inside the site. Website also still contains its old built-in `/admin` editor and Auth.js sign-in, and a new project needs neither. Take the contract itself from SherRao/admin `main`, not from recipes.
+**Reference implementation:** use [SherRao/recipes](https://github.com/SherRao/recipes) `main`. It runs on this template's stack and has no leftover editor inside the site. Website also still contains its old built-in `/admin` editor and Auth.js sign-in, and a new project needs neither.
 
 ## Steps
 
-### 1. Copy the API side from recipes
+### 1. Install the contract and copy the API side from recipes
+
+Install the contract, pinned to an exact version:
+
+```bash
+pnpm add --save-exact @sherrao/admin-contract
+```
+
+Then create `src/lib/admin-contract.ts` with one line:
+
+```ts
+export * from "@sherrao/admin-contract";
+```
+
+**If the version is less than a day old,** pnpm holds it back (`minimumReleaseAge`), and `pnpm install --frozen-lockfile` fails in CI. `pnpm add` normally adds an exception to `pnpm-workspace.yaml` by itself. Commit it, or add it by hand if it's missing, as on a Dependabot PR:
+
+```yaml
+minimumReleaseAgeExclude:
+    - "@sherrao/admin-contract@<version>"
+```
+
+Name the version, so later ones still wait, and remove the entry at the next bump. Waiting a day works too.
 
 The left column is the path in recipes. Copy each file, then make the change listed.
 
-| File                                                                                     | Change                                                                                                         |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `src/lib/admin-contract.ts`                                                              | **Copy from SherRao/admin `main`, not from recipes.** Keep it byte for byte, header and all, and never edit it |
-| `src/lib/admin-api.ts`                                                                   | Nothing (`signed`, `signedSection`, `json`, `refuse`, `answerChange`)                                          |
-| `src/lib/content-admin.ts`                                                               | Save and restore with stale checks. Drop the cross-section checks if the project has none                      |
-| `src/lib/upload-rules.ts`, `upload-authorization.ts`, `local-uploads.ts`, `blob-host.ts` | Only if the project accepts uploads                                                                            |
-| `src/app/api/admin/v1/**`                                                                | Nothing. Drop `uploads/` if the project has no uploads                                                         |
-| `src/app/uploads/[...path]/route.ts`                                                     | Only for uploads. It serves local fixture uploads                                                              |
-| `src/content/schema.ts`                                                                  | **Write your own:** the section keys and one zod schema per section                                            |
-| `src/content/editor-layout.ts`                                                           | **Write your own:** a `SectionLayout` per section, plus `UPLOAD_KINDS` and `FLAGS`                             |
-| `src/content/repository.ts`, `version.ts`                                                | Nothing much. This is the content store (database or fixtures), saving rules and versions                      |
-| `src/content/index.ts`                                                                   | Your getters (`getX()`), cached with `"use cache"` and `cacheTag(contentTag(key))`                             |
-| `src/content/seed/`                                                                      | **Write your own:** a full copy of the content, used as fixtures                                               |
-| `src/db/schema.ts` (`content_sections`, `content_revisions`)                             | Add both tables to this project's schema, then run `pnpm db:generate`                                          |
-| `src/db/repository.ts`                                                                   | The database side of the content store                                                                         |
-| `scripts/seed-content.mts`                                                               | Copies the fixtures into the database (`pnpm db:seed`)                                                         |
+| File                                                                                     | Change                                                                                    |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `src/lib/admin-api.ts`                                                                   | Nothing (`signed`, `signedSection`, `json`, `refuse`, `answerChange`)                     |
+| `src/lib/content-admin.ts`                                                               | Save and restore with stale checks. Drop the cross-section checks if the project has none |
+| `src/lib/upload-rules.ts`, `upload-authorization.ts`, `local-uploads.ts`, `blob-host.ts` | Only if the project accepts uploads                                                       |
+| `src/app/api/admin/v1/**`                                                                | Nothing. Drop `uploads/` if the project has no uploads                                    |
+| `src/app/uploads/[...path]/route.ts`                                                     | Only for uploads. It serves local fixture uploads                                         |
+| `src/content/schema.ts`                                                                  | **Write your own:** the section keys and one zod schema per section                       |
+| `src/content/editor-layout.ts`                                                           | **Write your own:** a `SectionLayout` per section, plus `UPLOAD_KINDS` and `FLAGS`        |
+| `src/content/repository.ts`, `version.ts`                                                | Nothing much. This is the content store (database or fixtures), saving rules and versions |
+| `src/content/index.ts`                                                                   | Your getters (`getX()`), cached with `"use cache"` and `cacheTag(contentTag(key))`        |
+| `src/content/seed/`                                                                      | **Write your own:** a full copy of the content, used as fixtures                          |
+| `src/db/schema.ts` (`content_sections`, `content_revisions`)                             | Add both tables to this project's schema, then run `pnpm db:generate`                     |
+| `src/db/repository.ts`                                                                   | The database side of the content store                                                    |
+| `scripts/seed-content.mts`                                                               | Copies the fixtures into the database (`pnpm db:seed`)                                    |
 
 **Content sources.** `CONTENT_SOURCE=fixtures` (the default) reads `src/content/seed`. Locally, it keeps saves in memory. `CONTENT_SOURCE=db` reads the database. On Vercel, fixtures are read-only: the manifest reports saving as off, and writes get a 503. That's how tests and CI run without a database, and switching production back to `fixtures` is the rollback.
 
@@ -93,7 +115,7 @@ See recipes' `next.config.ts`. Name only your own store's host, never a wildcard
 
 ### 3. Tests
 
-- Copy `tests/unit/admin-contract.test.ts` **unchanged**. It's the drift check.
+- Copy `tests/unit/admin-contract.test.ts` **unchanged**. It holds the exact-version check and the known-answer signature test.
 - Copy the `admin-api-*` unit tests and adapt them to your sections.
 - Copy `tests/e2e/api/` (the signed client and the API specs), along with the second web server and `api` project in recipes' `playwright.config.ts`. The API tests change content, so they run against a separate copy of the build (`.next-api`, port 3210), one at a time. Add `.next-api/` to `.gitignore`, `.oxfmtrc.json` and `.oxlintrc.json`, as recipes does.
 
@@ -133,8 +155,8 @@ pnpm dev                                     # :3001
 
 ## Checklist
 
-- [ ] The contract is copied from SherRao/admin `main`, byte for byte, header included
-- [ ] The known-answer test is copied unchanged and passes
+- [ ] `@sherrao/admin-contract` is a dependency with an exact version, and `src/lib/admin-contract.ts` re-exports it
+- [ ] The exact-version and known-answer tests are copied unchanged and pass
 - [ ] There's a zod schema, an editor layout and fixtures for every section
 - [ ] `content_sections` and `content_revisions` are migrated (`pnpm db:generate`, then `pnpm db:migrate` in production)
 - [ ] Getters are cached with `content:<key>` tags, and a save shows up on the next page load (an e2e test proves it)
