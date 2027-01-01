@@ -39,7 +39,7 @@ The project accepts any secret in its comma-separated `ADMIN_API_SECRETS`, which
 The contract is the npm package [`@sherrao/admin-contract`](https://www.npmjs.com/package/@sherrao/admin-contract): types, signing and verification, using nothing but `node:crypto`. SherRao/admin owns and publishes it, and each project depends on an **exact version**.
 
 - **The source** is in [SherRao/admin](https://github.com/SherRao/admin), in `packages/admin-contract`. Its README says how to use the package and what each kind of version bump means.
-- **In a project**, `src/lib/admin-contract.ts` is a one-line re-export of the package, and the rest of the code imports it from there.
+- **In a project**, code imports from the package directly. Don't add a local module that re-exports it.
 - **Two checks** are in each project's `tests/unit/admin-contract.test.ts` (in Tab, `src/lib/__tests__/admin-contract.test.ts`). One fails unless `package.json` names an exact version. The other signs fixed inputs with a fixed secret and compares the result with a known answer, so a package that signs differently from the panel fails.
 
 To change the contract:
@@ -61,12 +61,6 @@ Install the contract, pinned to an exact version:
 
 ```bash
 pnpm add --save-exact @sherrao/admin-contract
-```
-
-Then create `src/lib/admin-contract.ts` with one line:
-
-```ts
-export * from "@sherrao/admin-contract";
 ```
 
 **If the version is less than a day old,** pnpm holds it back (`minimumReleaseAge`), and `pnpm install --frozen-lockfile` fails in CI. `pnpm add` normally adds an exception to `pnpm-workspace.yaml` by itself. Commit it, or add it by hand if it's missing, as on a Dependabot PR:
@@ -155,7 +149,7 @@ pnpm dev                                     # :3001
 
 ## Checklist
 
-- [ ] `@sherrao/admin-contract` is a dependency with an exact version, and `src/lib/admin-contract.ts` re-exports it
+- [ ] `@sherrao/admin-contract` is a dependency with an exact version, and code imports from it directly
 - [ ] The exact-version and known-answer tests are copied unchanged and pass
 - [ ] There's a zod schema, an editor layout and fixtures for every section
 - [ ] `content_sections` and `content_revisions` are migrated (`pnpm db:generate`, then `pnpm db:migrate` in production)
